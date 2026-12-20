@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Расходы в Патайе</title>
+<meta name="claude:search" content="Трекер расходов для поездки в Таиланд: записываешь траты в батах, видишь сумму за день и за всю поездку в рублях по своему курсу. Есть категории (еда, транспорт, жильё), дневной бюджет и разбивка по категориям. Данные хранятся в браузере. Похоже на приложения для учёта трат в путешествии.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#E9F3F1;--card:#fff;--ink:#0F2F3A;--mute:#587680;--line:#CFE2DE;--acc:#E4572E;--accink:#fff;--ok:#1F8A70;
+--c0:#E4572E;--c1:#2B7FBF;--c2:#7C5CBF;--c3:#E8A317;--c4:#D14B8F;--c5:#6B8A93;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1E24;--card:#12303A;--ink:#E6F3F0;--mute:#8FB0B8;--line:#24474F;--acc:#FF7A55;--accink:#0B1E24;--ok:#4FC3A1}}
+:root[data-theme="dark"]{--bg:#0B1E24;--card:#12303A;--ink:#E6F3F0;--mute:#8FB0B8;--line:#24474F;--acc:#FF7A55;--accink:#0B1E24;--ok:#4FC3A1}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1,.big{font-family:Unbounded,"Arial Black",system-ui,sans-serif}
+h1{font-size:15px;font-weight:500;margin:0 0 14px;color:var(--mute)}
+.hero{padding:4px 2px 18px}
+.lbl{font-size:14px;color:var(--mute)}
+.big{font-size:44px;line-height:1.1;font-weight:700;margin:2px 0 2px;letter-spacing:-.5px}
+.sub{font-size:17px;font-weight:600;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:4px;transition:width .3s}
+.bar.over i{background:var(--acc)}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.stat{display:flex;gap:16px;margin-top:10px}
+.stat>div{flex:1}
+.stat b{font-weight:800;font-size:19px;display:block}
+label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input[type=text],input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.amt{font-family:Unbounded,system-ui,sans-serif;font-size:28px!important;font-weight:700;padding:10px 14px!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{width:100%;margin-top:12px;font:inherit;font-weight:800;font-size:17px;color:var(--accink);background:var(--acc);border:0;border-radius:14px;padding:14px;cursor:pointer}
+.go:active{transform:scale(.98)}
+details summary{cursor:pointer;font-weight:600;color:var(--mute);padding:2px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:10px 0 12px}
+.split i{display:block;min-width:4px}
+.lg{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.day{display:flex;justify-content:space-between;font-weight:800;margin:18px 2px 8px}
+.day span:last-child{color:var(--mute);font-weight:600}
+.it{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.ic{font-size:22px;width:34px;text-align:center}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx small{color:var(--mute)}
+.pr{text-align:right;font-weight:800}
+.pr small{display:block;color:var(--mute);font-weight:400}
+.del{font:inherit;font-size:20px;line-height:1;color:var(--mute);background:none;border:0;padding:8px;cursor:pointer}
+.empty{color:var(--mute);text-align:center;padding:22px 8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;font-weight:600;z-index:5}
+.toast[hidden]{display:none}
+.toast button{font:inherit;font-weight:800;color:var(--acc);background:none;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Патайя · расходы</h1>
+
+<section class="hero">
+  <div class="lbl">Сегодня потрачено</div>
+  <div class="big" id="today">฿0</div>
+  <div class="sub" id="todayR">≈ 0 ₽</div>
+  <div id="budgetBox" hidden>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <div class="row lbl"><span id="bLeft"></span><span id="bTotal"></span></div>
+  </div>
+  <div class="stat">
+    <div><span class="lbl">За поездку</span><b id="all">฿0</b><span class="lbl" id="allR"></span></div>
+    <div><span class="lbl">В среднем за день</span><b id="avg">฿0</b><span class="lbl" id="avgR"></span></div>
+  </div>
+</section>
+
+<section class="card">
+  <label class="f" for="amt">Сумма в батах</label>
+  <input type="number" id="amt" class="amt" inputmode="decimal" placeholder="0" min="0" step="any">
+  <div class="chips" id="chips" role="group" aria-label="Категория"></div>
+  <label class="f" for="note">Заметка (необязательно)</label>
+  <input type="text" id="note" placeholder="Например, том ям на Уокинг-стрит" maxlength="60">
+  <button class="go" id="add">Добавить трату</button>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Курс и дневной бюджет</summary>
+    <div class="two">
+      <div><label class="f" for="rate">1 ฿ = … ₽</label><input type="number" id="rate" inputmode="decimal" step="any" min="0"></div>
+      <div><label class="f" for="bud">Бюджет на день, ฿</label><input type="number" id="bud" inputmode="decimal" step="any" min="0" placeholder="не задан"></div>
+    </div>
+    <p class="lbl" style="margin:10px 0 0">Курс вводишь сам: возьми из обменника или приложения банка, он нужен только для пересчёта.</p>
+  </details>
+</section>
+
+<section class="card" id="brk" hidden>
+  <div class="lbl">Куда уходят деньги</div>
+  <div class="split" id="split"></div>
+  <div id="legend"></div>
+</section>
+
+<section id="list"></section>
+</main>
+
+<div class="toast" id="toast" hidden><span>Трата удалена</span><button id="undo">Вернуть</button></div>
+
+<script>
+(function(){
+var CATS=[["🍜","Еда"],["🛵","Транспорт"],["🏨","Жильё"],["🎉","Развлечения"],["🛍","Покупки"],["✨","Другое"]];
+var KEY="pattaya-expenses-v1";
+var S={rate:2.5,budget:0,items:[]};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.items){S=p}}}catch(e){}
+var cat=0,lastDel=null,tt=null;
+function $(i){return document.getElementById(i)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function n0(x){return Math.round(x).toLocaleString("ru-RU")}
+function n2(x){return x.toLocaleString("ru-RU",{maximumFractionDigits:2})}
+function rub(x){return "≈ "+n0(x*S.rate)+" ₽"}
+function dk(t){var d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function buildChips(){
+  $("chips").innerHTML=CATS.map(function(c,i){return '<button type="button" class="chip" data-i="'+i+'" aria-pressed="'+(i===cat)+'">'+c[0]+" "+c[1]+"</button>"}).join("");
+}
+$("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;cat=+b.dataset.i;buildChips()});
+
+function render(){
+  var now=dk(Date.now()),tot=0,today=0,days={},bycat=CATS.map(function(){return 0});
+  S.items.forEach(function(it){tot+=it.amt;var k=dk(it.t);days[k]=(days[k]||0)+it.amt;if(k===now)today+=it.amt;bycat[it.cat]+=it.amt});
+  var nd=Object.keys(days).length;
+  $("today").textContent="฿"+n0(today);$("todayR").textContent=rub(today);
+  $("all").textContent="฿"+n0(tot);$("allR").textContent=rub(tot);
+  var avg=nd?tot/nd:0;$("avg").textContent="฿"+n0(avg);$("avgR").textContent=rub(avg);
+  var bb=$("budgetBox");
+  if(S.budget>0){
+    bb.hidden=false;var pct=Math.min(100,today/S.budget*100);
+    $("barI").style.width=pct+"%";$("bar").className="bar"+(today>S.budget?" over":"");
+    $("bLeft").textContent=today>S.budget?"Перебор на ฿"+n0(today-S.budget):"Осталось ฿"+n0(S.budget-today);
+    $("bTotal").textContent="из ฿"+n0(S.budget);
+  }else bb.hidden=true;
+
+  var brk=$("brk");
+  if(tot>0){
+    brk.hidden=false;
+    $("split").innerHTML=bycat.map(function(v,i){return v>0?'<i style="flex:'+v+';background:var(--c'+i+')"></i>':""}).join("");
+    $("legend").innerHTML=bycat.map(function(v,i){return v>0?'<div class="lg"><span><span class="dot" style="background:var(--c'+i+')"></span>'+CATS[i][1]+"</span><b>฿"+n0(v)+" · "+Math.round(v/tot*100)+"%</b></div>":""}).join("");
+  }else brk.hidden=true;
+
+  var L=$("list");
+  if(!S.items.length){L.innerHTML='<div class="empty">Пока пусто. Введи сумму выше и нажми «Добавить трату».</div>';return}
+  var sorted=S.items.slice().sort(function(a,b){return b.t-a.t}),html="",cur="";
+  sorted.forEach(function(it){
+    var k=dk(it.t);
+    if(k!==cur){
+      if(cur)html+="</div>";
+      cur=k;
+      var lab=k===now?"Сегодня":new Date(it.t).toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"});
+      html+='<div class="day"><span>'+lab+'</span><span>฿'+n0(days[k])+"</span></div><div class=\"card\" style=\"padding:4px 16px\">";
+    }
+    html+='<div class="it"><div class="ic">'+CATS[it.cat][0]+'</div><div class="tx"><b>'+(it.note?esc(it.note):CATS[it.cat][1])+'</b><small>'+new Date(it.t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+(it.note?" · "+CATS[it.cat][1]:"")+'</small></div><div class="pr">฿'+n2(it.amt)+'<small>'+rub(it.amt)+'</small></div><button class="del" data-id="'+it.id+'" aria-label="Удалить трату">×</button></div>';
+  });
+  L.innerHTML=html+"</div>";
+}
+
+function add(){
+  var v=parseFloat(String($("amt").value).replace(",","."));
+  if(!(v>0)){$("amt").focus();return}
+  S.items.push({id:Date.now()+Math.random().toString(36).slice(2,6),t:Date.now(),amt:v,cat:cat,note:$("note").value.trim()});
+  save();$("amt").value="";$("note").value="";render();$("amt").focus();
+}
+$("add").addEventListener("click",add);
+["amt","note"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key==="Enter")add()})});
+
+$("list").addEventListener("click",function(e){
+  var b=e.target.closest(".del");if(!b)return;
+  var i=S.items.findIndex(function(x){return x.id===b.dataset.id});if(i<0)return;
+  lastDel=S.items.splice(i,1)[0];save();render();
+  $("toast").hidden=false;clearTimeout(tt);tt=setTimeout(function(){$("toast").hidden=true;lastDel=null},5000);
+});
+$("undo").addEventListener("click",function(){
+  if(lastDel){S.items.push(lastDel);lastDel=null;save();render()}
+  $("toast").hidden=true;
+});
+
+$("rate").value=S.rate;$("bud").value=S.budget||"";
+$("rate").addEventListener("input",function(){var v=parseFloat(String(this.value).replace(",","."));if(v>0){S.rate=v;save();render()}});
+$("bud").addEventListener("input",function(){var v=parseFloat(String(this.value).replace(",","."));S.budget=v>0?v:0;save();render()});
+
+buildChips();render();
+})();
+</script>
+</body>
+</html>
